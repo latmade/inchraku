@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一樂拉麵｜老闆聊天室</title>
+<meta name="claude:search" content="一樂拉麵老闆的聊天網頁樣本。左側是會揉麵、眨眼、說話的卡通老闆，右側是對話框，可用鍵盤或語音輸入，並提供提問提示詞，回答火影忍者的角色、忍術、火影與忍界大戰問題。類似 LINE 聊天機器人網頁版、角色客服介面。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
+<style>
+:root{--panel:#f3f5fa;--ink:#1b2340;--muted:#59627f;--bot:#fff;--line:#d5daea;--field:#fff;--red:#c8372d;--amber:#e8a33d;--night:#1b2340;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:#111731;--ink:#eef0f7;--muted:#a3abc7;--bot:#1d2548;--line:#2b3562;--field:#1d2548}}
+:root[data-theme="dark"]{--panel:#111731;--ink:#eef0f7;--muted:#a3abc7;--bot:#1d2548;--line:#2b3562;--field:#1d2548}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:minmax(300px,5fr) 6fr;height:100%}
+/* 左側：一樂拉麵老闆 */
+.scene{position:relative;overflow:hidden;background:linear-gradient(#141b38,#2a2f5a 70%,#3b2f4a);display:flex;align-items:flex-end;justify-content:center}
+.sign{position:absolute;top:16px;right:20px;font:700 22px "Noto Serif TC",serif;color:#f4efe6;letter-spacing:.3em;writing-mode:vertical-rl;border:2px solid var(--amber);padding:10px 6px;border-radius:4px;background:rgba(0,0,0,.25)}
+.chef{width:min(100%,520px);height:auto;max-height:92%;display:block}
+.counter{position:absolute;left:0;right:0;bottom:0;height:13%;background:linear-gradient(#6b4527,#4a2d17)}
+.name{position:absolute;left:20px;bottom:calc(13% + 12px);color:#f4efe6;font-size:14px;text-shadow:0 1px 3px #000}
+/* 老闆動畫 */
+.arm{transform-origin:140px 262px;animation:knead 1.6s ease-in-out infinite}
+.arm.r{transform-origin:260px 262px;animation-delay:.8s}
+@keyframes knead{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg) translateY(4px)}}
+.dough{transform-origin:200px 322px;animation:squish 1.6s ease-in-out infinite}
+@keyframes squish{0%,100%{transform:scale(1,1)}50%{transform:scale(1.06,.9)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.steam path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:0;animation:rise 3s ease-out infinite}
+.steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
+@keyframes rise{0%{opacity:0;transform:translateY(14px)}30%{opacity:.7}100%{opacity:0;transform:translateY(-34px)}}
+.lantern{transform-origin:50px 0;animation:sway 4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.mouth-talk{display:none;transform-box:fill-box;transform-origin:center}
+.talk .mouth-talk{display:block;animation:talk .28s ease-in-out infinite alternate}
+.talk .mouth-smile{display:none}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.1)}}
+.listen .brow{transform:translateY(-3px)}
+/* 右側：對話 */
+.chat{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
+.head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px}
+.head h1{margin:0;font:700 20px "Noto Serif TC",serif}
+.head span{color:var(--muted);font-size:14px}
+.log{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:min(82%,560px);padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{background:var(--bot);border:1px solid var(--line);border-top-left-radius:4px;align-self:flex-start}
+.msg.me{background:var(--red);color:#fff;border-top-right-radius:4px;align-self:flex-end}
+.msg a{color:inherit;text-decoration:underline}
+.dots{display:inline-flex;gap:4px;padding:6px 2px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.3}50%{opacity:1}}
+.hint{padding:10px 20px 0}
+.hint p{margin:0 0 6px;color:var(--muted);font-size:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--amber);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip:hover{background:var(--amber);color:#1b2340}
+.bar{display:flex;gap:8px;padding:8px 20px 16px;align-items:center}
+.bar input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font:inherit}
+.btn{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.btn.send{background:var(--red);border-color:var(--red);color:#fff;width:auto;padding:0 18px;font:inherit;font-weight:500}
+.btn.rec{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1.2s infinite}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,55,45,.6)}100%{box-shadow:0 0 0 14px rgba(200,55,45,0)}}
+.status{min-height:20px;padding:0 20px 8px;color:var(--muted);font-size:13px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (max-width:760px){
+ .app{grid-template-columns:1fr;grid-template-rows:34% 1fr}
+ .chat{border-left:0;border-top:1px solid var(--line);min-height:0}
+ .sign{font-size:15px;top:8px;right:10px}.head span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <section class="scene" aria-label="一樂拉麵老闆">
+  <div class="sign">一樂拉麵</div>
+  <svg class="chef" id="chef" viewBox="0 0 400 420" role="img" aria-label="正在揉麵的一樂拉麵老闆">
+   <g class="lantern" transform="translate(20 0)"><line x1="50" y1="0" x2="50" y2="40" stroke="#222" stroke-width="3"/><rect x="26" y="40" width="48" height="66" rx="14" fill="#c8372d"/><rect x="26" y="40" width="48" height="8" fill="#7d1d17"/><rect x="26" y="98" width="48" height="8" fill="#7d1d17"/><text x="50" y="82" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="Noto Serif TC,serif">樂</text></g>
+   <rect x="110" y="250" width="180" height="110" rx="44" fill="#f4f1ec"/>
+   <path d="M170 262 L200 292 L230 262" fill="none" stroke="#d9d3c8" stroke-width="4"/>
+   <circle cx="200" cy="190" r="62" fill="#f1c59b"/>
+   <path d="M138 178 A62 62 0 0 1 262 178 Z" fill="#f4f1ec"/>
+   <rect x="136" y="172" width="128" height="10" rx="5" fill="#c8372d"/>
+   <ellipse cx="270" cy="176" rx="14" ry="7" fill="#f4f1ec" transform="rotate(-25 270 176)"/><ellipse cx="270" cy="188" rx="14" ry="7" fill="#f4f1ec" transform="rotate(25 270 188)"/>
+   <g class="brow" stroke="#4a2d17" stroke-width="4" stroke-linecap="round"><path d="M166 184 Q178 178 190 184"/><path d="M210 184 Q222 178 234 184"/></g>
+   <ellipse class="eye" cx="178" cy="199" rx="5" ry="6" fill="#2a1a10"/><ellipse class="eye" cx="222" cy="199" rx="5" ry="6" fill="#2a1a10"/>
+   <circle cx="165" cy="214" r="9" fill="#ee9a8a" opacity=".55"/><circle cx="235" cy="214" r="9" fill="#ee9a8a" opacity=".55"/>
+   <path class="mouth-smile" d="M180 218 Q200 238 220 218" fill="none" stroke="#7d2a1f" stroke-width="4" stroke-linecap="round"/>
+   <ellipse class="mouth-talk" cx="200" cy="224" rx="13" ry="10" fill="#7d2a1f"/>
+   <ellipse class="dough" cx="200" cy="322" rx="48" ry="13" fill="#f3dfb0"/>
+   <g class="arm l"><path d="M132 268 L158 304" stroke="#f4f1ec" stroke-width="26" stroke-linecap="round"/><circle cx="160" cy="306" r="14" fill="#f1c59b"/></g>
+   <g class="arm r"><path d="M268 268 L242 304" stroke="#f4f1ec" stroke-width="26" stroke-linecap="round"/><circle cx="240" cy="306" r="14" fill="#f1c59b"/></g>
+   <rect x="296" y="296" width="84" height="48" rx="8" fill="#2b2f3a"/><rect x="290" y="292" width="96" height="8" rx="4" fill="#454b5c"/>
+   <g class="steam" transform="translate(0 0)"><path d="M318 286 q-8 -14 0 -28 q8 -14 0 -28"/><path d="M340 286 q-8 -14 0 -28 q8 -14 0 -28"/><path d="M362 286 q-8 -14 0 -28 q8 -14 0 -28"/></g>
+  </svg>
+  <div class="counter"></div>
+  <div class="name">一樂拉麵老闆</div>
+ </section>
+
+ <section class="chat" aria-label="對話">
+  <div class="head"><h1>老闆，來碗麵聊聊吧</h1><span>木葉村的事都可以問</span></div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="hint"><p>不知道問什麼？點一下就能問老闆</p><div class="chips" id="chips"></div></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="bar">
+   <button class="btn" id="mic" type="button" aria-label="語音輸入" title="語音輸入">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+   </button>
+   <input id="input" type="text" placeholder="輸入問題，或按左邊麥克風說話" autocomplete="off" aria-label="輸入訊息">
+   <button class="btn send" id="send" type="button">送出</button>
+  </div>
+ </section>
+</div>
+
+<script>
+// ===== 設定：把 API_URL 換成你的 Apps Script 網頁應用程式網址（結尾是 /exec）=====
+var API_URL = 'https://script.google.com/macros/s/請換成你的部署ID/exec';
+var LINK = 'https://youtube.com/channel/UCUMzET2JdWLxZGhvTKCIK-A?si=uk_4stB9PE-ybuwr';
+var FALLBACK = '（擦擦汗）老闆的爐火出了點狀況，請稍後再問一次。這裡可能有你想知道的  ' + LINK;
+var CHIPS = ['鳴人最喜歡吃什麼？','火影是怎麼選出來的？','宇智波斑有當上火影嗎？','宇智波佐助有當上火影嗎？','八門遁甲有哪八門？','第四次忍界大戰是怎麼回事？','綱手是誰？','什麼是火之意志？'];
+var MAX_HISTORY = 6, chatHistory = [];
+var clientId = (function(){
+ try{ var k = 'ichiraku_cid', v = localStorage.getItem(k); if(!v){ v = 'c' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem(k, v); } return v; }
+ catch(e){ return 'a' + Math.random().toString(36).slice(2, 12); }
+})();
+
+// ===== 介面 =====
+var $ = function(id){ return document.getElementById(id); };
+var log = $('log'), input = $('input'), chef = $('chef'), statusEl = $('status'), busy = false;
+
+function addMsg(text, who){
+ var d = document.createElement('div'); d.className = 'msg ' + who;
+ text.split(/(https?:\/\/[^\s]+)/).forEach(function(p){
+  if(/^https?:\/\//.test(p)){ var a = document.createElement('a'); a.href = p; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p; d.appendChild(a); }
+  else d.appendChild(document.createTextNode(p));
+ });
+ log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+function setBusy(on){ busy = on; $('send').disabled = on; input.disabled = on; if(!on) input.focus(); }
+function send(text){
+ text = (text || input.value).trim();
+ if(!text || busy) return;
+ if(API_URL.indexOf('請換成') > -1){ addMsg('（搔搔頭）網站還沒接上老闆的廚房。請先把程式裡的 API_URL 換成你的 Apps Script 網址。', 'bot'); return; }
+ setBusy(true); input.value = ''; statusEl.textContent = '';
+ addMsg(text, 'me');
+ var wait = addMsg('', 'bot'); wait.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+ var ctrl = new AbortController(), timer = setTimeout(function(){ ctrl.abort(); }, 35000);
+ fetch(API_URL, {
+  method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, signal: ctrl.signal,
+  body: JSON.stringify({question: text, history: chatHistory.slice(-MAX_HISTORY), clientId: clientId})
+ })
+ .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+ .then(function(d){ finish(wait, d && d.reply ? d.reply : FALLBACK, text, !!(d && d.ok)); })
+ .catch(function(err){ console.error(err); finish(wait, FALLBACK, text, false); })
+ .then(function(){ clearTimeout(timer); });
+}
+function finish(wait, ans, q, ok){
+ wait.remove(); addMsg(ans, 'bot');
+ if(ok){ chatHistory.push({role: 'user', text: q}, {role: 'model', text: ans}); chatHistory = chatHistory.slice(-MAX_HISTORY); }
+ chef.classList.add('talk');
+ setTimeout(function(){ chef.classList.remove('talk'); setBusy(false); }, Math.min(500 + ans.length * 45, 6000));
+}
+$('send').addEventListener('click', function(){ send(); });
+input.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); send(); } });
+CHIPS.forEach(function(c){
+ var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c;
+ b.addEventListener('click', function(){ send(c); }); $('chips').appendChild(b);
+});
+
+// ===== 語音輸入 =====
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('mic'), rec = null, listening = false;
+if(!SR){ mic.disabled = true; mic.title = '這個瀏覽器不支援語音輸入'; statusEl.textContent = '這個瀏覽器不支援語音輸入，請改用鍵盤，或換 Chrome／Safari。'; }
+else mic.addEventListener('click', function(){
+ if(listening){ rec.stop(); return; }
+ rec = new SR(); rec.lang = 'zh-TW'; rec.interimResults = true; rec.continuous = false;
+ var finalText = '';
+ rec.onstart = function(){ listening = true; mic.classList.add('rec'); chef.classList.add('listen'); statusEl.textContent = '老闆正在聽，請說話…'; };
+ rec.onresult = function(e){
+  var s = ''; for(var i = 0; i < e.results.length; i++){ s += e.results[i][0].transcript; if(e.results[i].isFinal) finalText = s; }
+  input.value = s;
+ };
+ rec.onerror = function(e){
+  statusEl.textContent = e.error === 'not-allowed' ? '麥克風被擋住了，請在瀏覽器網址列允許使用麥克風。' : e.error === 'no-speech' ? '沒有聽到聲音，再按一次麥克風試試。' : '語音輸入失敗（' + e.error + '），請改用鍵盤輸入。';
+ };
+ rec.onend = function(){
+  listening = false; mic.classList.remove('rec'); chef.classList.remove('listen');
+  if(finalText){ statusEl.textContent = ''; send(finalText); }
+ };
+ try{ rec.start(); }catch(err){ statusEl.textContent = '無法啟動語音輸入，請改用鍵盤。'; }
+});
+
+addMsg('（抬頭笑了笑）歡迎光臨一樂拉麵！我是老闆。鳴人、火影、忍術、忍界大戰，木葉村的事儘管問。不知道怎麼問的話，點下面的提示就行。', 'bot');
+</script>
+</body>
+</html>
