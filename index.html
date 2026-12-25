@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>一樂拉麵｜老闆聊天室</title>
 <meta name="claude:search" content="一樂拉麵老闆的聊天網頁樣本。左側是會揉麵、眨眼、說話的卡通老闆，右側是對話框，可用鍵盤或語音輸入，並提供提問提示詞，回答火影忍者的角色、忍術、火影與忍界大戰問題。類似 LINE 聊天機器人網頁版、角色客服介面。">
+<!-- 連結預覽（分享到 LINE、Facebook 時顯示）：請把「你的網站網址」換成實際網址，og-image.png 要和網頁放在同一個資料夾 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="一樂拉麵">
+<meta property="og:title" content="一樂拉麵｜老闆聊天室">
+<meta property="og:description" content="木葉村的事，邊吃邊問吧。可以用文字或語音，和一樂拉麵老闆聊聊天。">
+<meta property="og:url" content="https://你的網站網址/">
+<meta property="og:image" content="https://你的網站網址/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="一樂拉麵老闆正在揉麵，旁邊寫著老闆聊天室">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://你的網站網址/og-image.png">
+<meta name="description" content="木葉村的事，邊吃邊問吧。可以用文字或語音，和一樂拉麵老闆聊聊天。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <style>
 :root{--panel:#f3f5fa;--ink:#1b2340;--muted:#59627f;--bot:#fff;--line:#d5daea;--field:#fff;--red:#c8372d;--amber:#e8a33d;--night:#1b2340;
@@ -15,7 +28,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif}
-.app{display:grid;grid-template-columns:minmax(300px,5fr) 6fr;height:100%}
+.app{display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,6fr);height:100%}
 /* 左側：一樂拉麵老闆 */
 .scene{position:relative;overflow:hidden;background:linear-gradient(#141b38,#2a2f5a 70%,#3b2f4a);display:flex;align-items:flex-end;justify-content:center}
 .corner{position:absolute;top:16px;right:20px;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -86,7 +99,7 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 .status{min-height:20px;padding:0 20px 8px;color:var(--muted);font-size:13px}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 @media (max-width:760px){
- .app{grid-template-columns:1fr;grid-template-rows:34% 1fr}
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:34% minmax(0,1fr)}
  .chat{border-left:0;border-top:1px solid var(--line);min-height:0}
  .sign{font-size:15px}.corner{top:8px;right:10px;gap:8px}.line svg{width:38px;height:38px}.line{font-size:11px}.head > span{display:none}
 }
