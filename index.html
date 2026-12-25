@@ -214,27 +214,43 @@ function stopSpeaking(){
  if(window.speechSynthesis) speechSynthesis.cancel();
  chef.classList.remove('talk'); setSpeaking(false);
 }
+// 把回覆切成「第一句」與「其餘」兩段，同時送出語音請求：第一句很短，產生得快，老闆可以先開口
+function splitChunks(t){
+ for(var i = 11; i < t.length - 8; i++){ if('。！？'.indexOf(t[i]) > -1) return [t.slice(0, i + 1), t.slice(i + 1)]; }
+ return [t];
+}
+function fetchPcm(t){
+ return fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({tts: t, clientId: clientId})})
+ .then(function(r){ return r.json(); })
+ .then(function(d){
+  if(!d || !d.ok || !d.pcm) throw new Error((d && d.error) || 'tts failed');
+  var bin = atob(d.pcm), n = bin.length >> 1, buf = audioCtx.createBuffer(1, n, d.rate || 24000), ch = buf.getChannelData(0);
+  for(var i = 0; i < n; i++){ var v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if(v > 32767) v -= 65536; ch[i] = v / 32768; }
+  return buf;
+ });
+}
 function speak(text){
  var t = speakText(text); if(!t) return false;
  var id = ++ttsId; setSpeaking(true);
  if(TTS_MODE === 'gemini' && audioCtx && API_URL.indexOf('請換成') < 0){
-  fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({tts: t, clientId: clientId})})
-  .then(function(r){ return r.json(); })
-  .then(function(d){
-   if(id !== ttsId) return;
-   if(!d || !d.ok || !d.pcm) throw new Error((d && d.error) || 'tts failed');
-   playPcm(d.pcm, d.rate || 24000, id);
-  })
-  .catch(function(err){ console.warn('Gemini 語音失敗，改用瀏覽器語音：', err); if(id === ttsId) browserSpeak(t, id); });
+  var parts = splitChunks(t), jobs = parts.map(fetchPcm);
+  jobs.forEach(function(j){ j.catch(function(){}); });
+  playQueue(jobs, parts, 0, id);
  } else browserSpeak(t, id);
  return true;
 }
-function playPcm(b64, rate, id){
- var bin = atob(b64), n = bin.length >> 1, buf = audioCtx.createBuffer(1, n, rate), ch = buf.getChannelData(0);
- for(var i = 0; i < n; i++){ var v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if(v > 32767) v -= 65536; ch[i] = v / 32768; }
- var src = audioCtx.createBufferSource(); src.buffer = buf; src.connect(gainNode || audioCtx.destination);
- src.onended = function(){ if(id === ttsId){ chef.classList.remove('talk'); setSpeaking(false); curSrc = null; } };
- curSrc = src; chef.classList.add('talk'); src.start();
+function playQueue(jobs, parts, i, id){
+ if(id !== ttsId) return;
+ if(i >= jobs.length){ chef.classList.remove('talk'); setSpeaking(false); curSrc = null; return; }
+ jobs[i].then(function(buf){
+  if(id !== ttsId) return;
+  var src = audioCtx.createBufferSource(); src.buffer = buf; src.connect(gainNode || audioCtx.destination);
+  src.onended = function(){ playQueue(jobs, parts, i + 1, id); };
+  curSrc = src; chef.classList.add('talk'); src.start();
+ }).catch(function(err){
+  console.warn('Gemini 語音失敗，改用瀏覽器語音：', err);
+  if(id === ttsId) browserSpeak(parts.slice(i).join(''), id);
+ });
 }
 function browserSpeak(t, id){
  if(!window.speechSynthesis){ if(id === ttsId) setSpeaking(false); return; }
