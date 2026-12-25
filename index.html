@@ -42,7 +42,10 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 .listen .brow{transform:translateY(-3px)}
 /* 右側：對話 */
 .chat{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
-.head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px}
+.head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.snd{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.snd span{color:inherit;font-size:14px}
+.snd[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1b2340}
 .head h1{margin:0;font:700 20px "Noto Serif TC",serif}
 .head span{color:var(--muted);font-size:14px}
 .log{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
@@ -71,7 +74,7 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 @media (max-width:760px){
  .app{grid-template-columns:1fr;grid-template-rows:34% 1fr}
  .chat{border-left:0;border-top:1px solid var(--line);min-height:0}
- .sign{font-size:15px;top:8px;right:10px}.head span{display:none}
+ .sign{font-size:15px;top:8px;right:10px}.head > span{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -104,7 +107,7 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
  </section>
 
  <section class="chat" aria-label="對話">
-  <div class="head"><h1>老闆，來碗麵聊聊吧</h1><span>木葉村的事都可以問</span></div>
+  <div class="head"><h1>老闆，來碗麵聊聊吧</h1><span>木葉村的事都可以問</span><button class="snd" id="snd" type="button" aria-pressed="false" title="開啟或關閉老闆的聲音"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="sndLabel">老闆聲音：關</span></button></div>
   <div class="log" id="log" aria-live="polite"></div>
   <div class="hint"><p>不知道問什麼？點一下就能問老闆</p><div class="chips" id="chips"></div></div>
   <div class="status" id="status" aria-live="polite"></div>
@@ -147,6 +150,7 @@ function send(text){
  text = (text || input.value).trim();
  if(!text || busy) return;
  if(API_URL.indexOf('請換成') > -1){ addMsg('（搔搔頭）網站還沒接上老闆的廚房。請先把程式裡的 API_URL 換成你的 Apps Script 網址。', 'bot'); return; }
+ stopSpeaking(); unlockAudio();
  setBusy(true); input.value = ''; statusEl.textContent = '';
  addMsg(text, 'me');
  var wait = addMsg('', 'bot'); wait.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
@@ -163,8 +167,11 @@ function send(text){
 function finish(wait, ans, q, ok){
  wait.remove(); addMsg(ans, 'bot');
  if(ok){ chatHistory.push({role: 'user', text: q}, {role: 'model', text: ans}); chatHistory = chatHistory.slice(-MAX_HISTORY); }
- chef.classList.add('talk');
- setTimeout(function(){ chef.classList.remove('talk'); setBusy(false); }, Math.min(500 + ans.length * 45, 6000));
+ if(!(soundOn && speak(ans))){
+  chef.classList.add('talk');
+  setTimeout(function(){ chef.classList.remove('talk'); }, Math.min(500 + ans.length * 45, 6000));
+ }
+ setBusy(false);
 }
 $('send').addEventListener('click', function(){ send(); });
 input.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); send(); } });
@@ -173,11 +180,72 @@ CHIPS.forEach(function(c){
  b.addEventListener('click', function(){ send(c); }); $('chips').appendChild(b);
 });
 
+// ===== 老闆的聲音（朗讀回覆）=====
+// TTS_MODE：'gemini' 用 Gemini 語音產生老闆的聲音（失敗時自動改用瀏覽器語音）；'browser' 只用瀏覽器內建語音（免費）
+var TTS_MODE = 'gemini', TTS_MAX = 200;
+var soundOn = false, audioCtx = null, curSrc = null, ttsId = 0, snd = $('snd');
+try{ soundOn = localStorage.getItem('ichiraku_snd') === '1'; }catch(e){}
+function renderSnd(){ snd.setAttribute('aria-pressed', String(soundOn)); $('sndLabel').textContent = soundOn ? '老闆聲音：開' : '老闆聲音：關'; }
+function unlockAudio(){
+ try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if(audioCtx.state === 'suspended') audioCtx.resume(); }catch(e){}
+}
+function speakText(t){
+ t = t.replace(/[（(][^）)]*[）)]/g, '').replace(/https?:\/\/\S+/g, '').replace(/[【】「」『』*#]/g, '').replace(/\s+/g, ' ').trim();
+ if(t.length > TTS_MAX){ var cut = t.slice(0, TTS_MAX), i = Math.max(cut.lastIndexOf('。'), cut.lastIndexOf('！'), cut.lastIndexOf('？')); t = i > 40 ? cut.slice(0, i + 1) : cut; }
+ return t;
+}
+function stopSpeaking(){
+ ttsId++;
+ if(curSrc){ try{ curSrc.onended = null; curSrc.stop(); }catch(e){} curSrc = null; }
+ if(window.speechSynthesis) speechSynthesis.cancel();
+ chef.classList.remove('talk');
+}
+function speak(text){
+ var t = speakText(text); if(!t) return false;
+ var id = ++ttsId;
+ if(TTS_MODE === 'gemini' && audioCtx && API_URL.indexOf('請換成') < 0){
+  fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({tts: t, clientId: clientId})})
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+   if(id !== ttsId) return;
+   if(!d || !d.ok || !d.pcm) throw new Error((d && d.error) || 'tts failed');
+   playPcm(d.pcm, d.rate || 24000, id);
+  })
+  .catch(function(err){ console.warn('Gemini 語音失敗，改用瀏覽器語音：', err); if(id === ttsId) browserSpeak(t, id); });
+ } else browserSpeak(t, id);
+ return true;
+}
+function playPcm(b64, rate, id){
+ var bin = atob(b64), n = bin.length >> 1, buf = audioCtx.createBuffer(1, n, rate), ch = buf.getChannelData(0);
+ for(var i = 0; i < n; i++){ var v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if(v > 32767) v -= 65536; ch[i] = v / 32768; }
+ var src = audioCtx.createBufferSource(); src.buffer = buf; src.connect(audioCtx.destination);
+ src.onended = function(){ if(id === ttsId){ chef.classList.remove('talk'); curSrc = null; } };
+ curSrc = src; chef.classList.add('talk'); src.start();
+}
+function browserSpeak(t, id){
+ if(!window.speechSynthesis) return;
+ var u = new SpeechSynthesisUtterance(t);
+ var vs = speechSynthesis.getVoices().filter(function(v){ return /zh[-_]TW|cmn-TW/i.test(v.lang); });
+ var male = vs.filter(function(v){ return /zhiwei|danny|male|男/i.test(v.name); })[0];
+ u.voice = male || vs[0] || null; u.lang = 'zh-TW'; u.pitch = 0.7; u.rate = 0.92;
+ u.onstart = function(){ if(id === ttsId) chef.classList.add('talk'); };
+ u.onend = u.onerror = function(){ if(id === ttsId) chef.classList.remove('talk'); };
+ speechSynthesis.speak(u);
+}
+snd.addEventListener('click', function(){
+ soundOn = !soundOn;
+ try{ localStorage.setItem('ichiraku_snd', soundOn ? '1' : '0'); }catch(e){}
+ renderSnd();
+ if(soundOn) unlockAudio(); else stopSpeaking();
+});
+renderSnd();
+
 // ===== 語音輸入 =====
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('mic'), rec = null, listening = false;
 if(!SR){ mic.disabled = true; mic.title = '這個瀏覽器不支援語音輸入'; statusEl.textContent = '這個瀏覽器不支援語音輸入，請改用鍵盤，或換 Chrome／Safari。'; }
 else mic.addEventListener('click', function(){
  if(listening){ rec.stop(); return; }
+ stopSpeaking(); unlockAudio();
  rec = new SR(); rec.lang = 'zh-TW'; rec.interimResults = true; rec.continuous = false;
  var finalText = '';
  rec.onstart = function(){ listening = true; mic.classList.add('rec'); chef.classList.add('listen'); statusEl.textContent = '老闆正在聽，請說話…'; };
