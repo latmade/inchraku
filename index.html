@@ -18,7 +18,12 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 .app{display:grid;grid-template-columns:minmax(300px,5fr) 6fr;height:100%}
 /* 左側：一樂拉麵老闆 */
 .scene{position:relative;overflow:hidden;background:linear-gradient(#141b38,#2a2f5a 70%,#3b2f4a);display:flex;align-items:flex-end;justify-content:center}
-.sign{position:absolute;top:16px;right:20px;font:700 22px "Noto Serif TC",serif;color:#f4efe6;letter-spacing:.3em;writing-mode:vertical-rl;border:2px solid var(--amber);padding:10px 6px;border-radius:4px;background:rgba(0,0,0,.25)}
+.corner{position:absolute;top:16px;right:20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.line{display:flex;flex-direction:column;align-items:center;gap:4px;width:56px;color:#f4efe6;font-size:12px;text-decoration:none;text-shadow:0 1px 3px #000;transition:transform .15s}
+.line:hover{transform:scale(1.08)}
+.line[hidden]{display:none}
+.line svg{width:48px;height:48px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.sign{font:700 22px "Noto Serif TC",serif;color:#f4efe6;letter-spacing:.3em;writing-mode:vertical-rl;border:2px solid var(--amber);padding:10px 6px;border-radius:4px;background:rgba(0,0,0,.25)}
 .chef{width:min(100%,520px);height:auto;max-height:92%;display:block}
 .counter{position:absolute;left:0;right:0;bottom:0;height:13%;background:linear-gradient(#6b4527,#4a2d17)}
 .name{position:absolute;left:20px;bottom:calc(13% + 12px);color:#f4efe6;font-size:14px;text-shadow:0 1px 3px #000}
@@ -83,7 +88,7 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 @media (max-width:760px){
  .app{grid-template-columns:1fr;grid-template-rows:34% 1fr}
  .chat{border-left:0;border-top:1px solid var(--line);min-height:0}
- .sign{font-size:15px;top:8px;right:10px}.head > span{display:none}
+ .sign{font-size:15px}.corner{top:8px;right:10px;gap:8px}.line svg{width:38px;height:38px}.line{font-size:11px}.head > span{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -91,7 +96,13 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 <body>
 <div class="app">
  <section class="scene" aria-label="一樂拉麵老闆">
-  <div class="sign">一樂拉麵</div>
+  <div class="corner">
+   <div class="sign">一樂拉麵</div>
+   <a class="line" id="lineLink" href="#" target="_blank" rel="noopener" title="加入 LINE 好友，用 LINE 和老闆聊天" aria-label="加入 LINE 好友，用 LINE 和老闆聊天" hidden>
+    <svg viewBox="0 0 48 48" role="img" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#06C755"/><ellipse cx="24" cy="22" rx="17" ry="13.5" fill="#fff"/><path d="M15 31l-2.500 8 9-5z" fill="#fff"/><text x="25" y="26" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="800" fill="#06C755">LINE</text></svg>
+    <span>LINE 好友</span>
+   </a>
+  </div>
   <svg class="chef" id="chef" viewBox="0 0 400 420" role="img" aria-label="正在揉麵的一樂拉麵老闆">
    <g class="lantern" transform="translate(20 0)"><line x1="50" y1="0" x2="50" y2="40" stroke="#222" stroke-width="3"/><rect x="26" y="40" width="48" height="66" rx="14" fill="#c8372d"/><rect x="26" y="40" width="48" height="8" fill="#7d1d17"/><rect x="26" y="98" width="48" height="8" fill="#7d1d17"/><text x="50" y="82" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="Noto Serif TC,serif">樂</text></g>
    <rect x="110" y="250" width="180" height="110" rx="44" fill="#f4f1ec"/>
@@ -137,6 +148,8 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 <script>
 // ===== 設定：把 API_URL 換成你的 Apps Script 網頁應用程式網址（結尾是 /exec）=====
 var API_URL = 'https://script.google.com/macros/s/AKfycbwptJoIDzOEycPnxbKjQ0Ie4A-zm2Cp2LGgys3M5Sk9rlaXDeH1X4VEbbKqRqKm4ww/exec';
+// 你的 LINE 官方帳號「加入好友」網址，例如 https://line.me/R/ti/p/@123abcde 或 https://lin.ee/xxxxxxx
+var LINE_URL = 'https://lin.ee/r5cViZc';
 var LINK = 'https://youtube.com/channel/UCUMzET2JdWLxZGhvTKCIK-A?si=uk_4stB9PE-ybuwr';
 var FALLBACK = '（擦擦汗）老闆的爐火出了點狀況，請稍後再問一次。這裡可能有你想知道的  ' + LINK;
 var CHIPS = ['鳴人最喜歡吃什麼？','火影是怎麼選出來的？','宇智波斑有當上火影嗎？','宇智波佐助有當上火影嗎？','八門遁甲有哪八門？','第四次忍界大戰是怎麼回事？','綱手是誰？','什麼是火之意志？'];
@@ -324,6 +337,10 @@ if(saved.length){
  statusEl.textContent = '已還原上次的對話。' + PRIVACY_NOTE;
 } else { showWelcome(); statusEl.textContent = PRIVACY_NOTE; }
 
+(function(){
+ var a = $('lineLink');
+ if(LINE_URL.indexOf('請換成') < 0){ a.href = LINE_URL; a.hidden = false; }
+})();
 $('clearBtn').addEventListener('click', function(){
  if(busy){ statusEl.textContent = '老闆正在回答，等一下再清除。'; return; }
  if(!saved.length || !confirm('要清除這個瀏覽器裡的所有對話紀錄嗎？')) return;
