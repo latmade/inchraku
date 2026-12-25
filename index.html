@@ -65,7 +65,9 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,100%{opacity:.3}50%{opacity:1}}
 .hint{padding:10px 20px 0}
-.hint p{margin:0 0 6px;color:var(--muted);font-size:13px}
+.hint p{margin:0 0 6px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.lnk{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:2px}
+.lnk:hover{color:var(--ink)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
 .chip{flex:none;border:1px solid var(--amber);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
 .chip:hover{background:var(--amber);color:#1b2340}
@@ -120,7 +122,7 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
    <label class="vol"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input id="vol" type="range" min="0" max="100" step="5" aria-label="音量"><span id="volTxt">80%</span></label>
   </div>
   <div class="log" id="log" aria-live="polite"></div>
-  <div class="hint"><p>不知道問什麼？點一下就能問老闆</p><div class="chips" id="chips"></div></div>
+  <div class="hint"><p>不知道問什麼？點一下就能問老闆<button class="lnk" id="exportBtn" type="button" style="margin-left:auto">匯出紀錄</button><button class="lnk" id="clearBtn" type="button">清除對話</button></p><div class="chips" id="chips"></div></div>
   <div class="status" id="status" aria-live="polite"></div>
   <div class="bar">
    <button class="btn" id="mic" type="button" aria-label="語音輸入" title="語音輸入">
@@ -144,6 +146,16 @@ var clientId = (function(){
  catch(e){ return 'a' + Math.random().toString(36).slice(2, 12); }
 })();
 
+// ===== 對話紀錄（存在這個瀏覽器，重新整理後會還原）=====
+// 若你有開啟後端的「對話紀錄」試算表功能，請把下面這句改成會告知使用者的說法
+var PRIVACY_NOTE = '對話紀錄只會保存在這個瀏覽器中，可隨時按「清除對話」刪除。';
+var SAVE_KEY = 'ichiraku_chat_v1', MAX_SAVED = 60, saved = [];
+try{ saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); if(!Array.isArray(saved)) saved = []; }catch(e){ saved = []; }
+function remember(who, text){
+ saved.push({w: who, t: text}); saved = saved.slice(-MAX_SAVED);
+ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); }catch(e){}
+}
+
 // ===== 介面 =====
 var $ = function(id){ return document.getElementById(id); };
 var log = $('log'), input = $('input'), chef = $('chef'), statusEl = $('status'), busy = false;
@@ -163,7 +175,7 @@ function send(text){
  if(API_URL.indexOf('請換成') > -1){ addMsg('（搔搔頭）網站還沒接上老闆的廚房。請先把程式裡的 API_URL 換成你的 Apps Script 網址。', 'bot'); return; }
  stopSpeaking(); unlockAudio();
  setBusy(true); input.value = ''; statusEl.textContent = '';
- addMsg(text, 'me');
+ addMsg(text, 'me'); remember('me', text);
  var wait = addMsg('', 'bot'); wait.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
  var ctrl = new AbortController(), timer = setTimeout(function(){ ctrl.abort(); }, 35000);
  fetch(API_URL, {
@@ -176,7 +188,7 @@ function send(text){
  .then(function(){ clearTimeout(timer); });
 }
 function finish(wait, ans, q, ok){
- wait.remove(); addMsg(ans, 'bot');
+ wait.remove(); addMsg(ans, 'bot'); remember('bot', ans);
  if(ok){ chatHistory.push({role: 'user', text: q}, {role: 'model', text: ans}); chatHistory = chatHistory.slice(-MAX_HISTORY); }
  if(!(soundOn && speak(ans))){
   chef.classList.add('talk');
@@ -301,7 +313,31 @@ else mic.addEventListener('click', function(){
  try{ rec.start(); }catch(err){ statusEl.textContent = '無法啟動語音輸入，請改用鍵盤。'; }
 });
 
-addMsg('（抬頭笑了笑）歡迎光臨一樂拉麵！我是老闆。鳴人、火影、忍術、忍界大戰，木葉村的事儘管問。不知道怎麼問的話，點下面的提示就行。', 'bot');
+function showWelcome(){ addMsg('（抬頭笑了笑）歡迎光臨一樂拉麵！我是老闆。鳴人、火影、忍術、忍界大戰，木葉村的事儘管問。不知道怎麼問的話，點下面的提示就行。', 'bot'); }
+
+if(saved.length){
+ saved.forEach(function(m){ addMsg(m.t, m.w === 'me' ? 'me' : 'bot'); });
+ for(var k = 0; k + 1 < saved.length; k++){
+  if(saved[k].w === 'me' && saved[k + 1].w === 'bot' && saved[k + 1].t !== FALLBACK){ chatHistory.push({role: 'user', text: saved[k].t}, {role: 'model', text: saved[k + 1].t}); }
+ }
+ chatHistory = chatHistory.slice(-MAX_HISTORY);
+ statusEl.textContent = '已還原上次的對話。' + PRIVACY_NOTE;
+} else { showWelcome(); statusEl.textContent = PRIVACY_NOTE; }
+
+$('clearBtn').addEventListener('click', function(){
+ if(busy){ statusEl.textContent = '老闆正在回答，等一下再清除。'; return; }
+ if(!saved.length || !confirm('要清除這個瀏覽器裡的所有對話紀錄嗎？')) return;
+ stopSpeaking(); saved = []; chatHistory = [];
+ try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+ log.textContent = ''; showWelcome(); statusEl.textContent = '對話已清除。';
+});
+$('exportBtn').addEventListener('click', function(){
+ if(!saved.length){ statusEl.textContent = '還沒有對話可以匯出。'; return; }
+ var txt = saved.map(function(m){ return (m.w === 'me' ? '我：' : '老闆：') + m.t; }).join('\n\n');
+ var url = URL.createObjectURL(new Blob(['\ufeff' + txt], {type: 'text/plain;charset=utf-8'}));
+ var a = document.createElement('a'); a.href = url; a.download = '一樂拉麵對話紀錄.txt';
+ document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+});
 </script>
 </body>
 </html>
