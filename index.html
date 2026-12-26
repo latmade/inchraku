@@ -36,6 +36,11 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 .line:hover{transform:scale(1.08)}
 .line[hidden]{display:none}
 .line svg{width:48px;height:48px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.signrow{display:flex;gap:8px;align-items:flex-start}
+.swap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;border:2px solid var(--amber);border-radius:4px;background:rgba(0,0,0,.25);color:#f4efe6;font:700 20px "Noto Serif TC",serif;letter-spacing:.3em;cursor:pointer;transition:background .2s,color .2s}
+.swap span{writing-mode:vertical-rl;line-height:1}
+.swap svg{width:22px;height:22px;flex:none;transition:transform .5s ease}
+.swap:hover{background:var(--amber);color:#1b2340}
 .sign{font:700 22px "Noto Serif TC",serif;color:#f4efe6;letter-spacing:.3em;writing-mode:vertical-rl;border:2px solid var(--amber);padding:10px 6px;border-radius:4px;background:rgba(0,0,0,.25)}
 .chef{width:min(100%,520px);height:auto;max-height:92%;display:block}
 .counter{position:absolute;left:0;right:0;bottom:0;height:13%;background:linear-gradient(#6b4527,#4a2d17)}
@@ -60,6 +65,9 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 .listen .brow{transform:translateY(-3px)}
 /* 右側：對話 */
 .chat{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
+.ch-naruto{display:none}
+.scene[data-c="naruto"] .ch-ichiraku{display:none}
+.scene[data-c="naruto"] .ch-naruto{display:inline}
 .head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
 .snd{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
 .snd span{color:inherit;font-size:14px}
@@ -101,16 +109,19 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 @media (max-width:760px){
  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:34% minmax(0,1fr)}
  .chat{border-left:0;border-top:1px solid var(--line);min-height:0}
- .sign{font-size:15px}.corner{top:8px;right:10px;gap:8px}.line svg{width:38px;height:38px}.line{font-size:11px}.head > span{display:none}
+ .sign{font-size:15px}.swap{font-size:14px;padding:8px 4px;gap:6px}.swap svg{width:16px;height:16px}.corner{top:8px;right:10px;gap:8px}.line svg{width:38px;height:38px}.line{font-size:11px}.head > span{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
- <section class="scene" aria-label="一樂拉麵老闆">
+ <section class="scene" id="scene" data-c="ichiraku" aria-label="一樂拉麵老闆">
   <div class="corner">
-   <div class="sign">一樂拉麵</div>
+   <div class="signrow">
+    <button class="swap" id="swapBtn" type="button" title="切換成漩渦鳴人" aria-label="切換角色，目前是一樂拉麵老闆，點一下切換成漩渦鳴人"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.2L21 16"/><path d="M21 21v-5h-5"/></svg><span>切換</span></button>
+    <div class="sign" id="signText">一樂拉麵</div>
+   </div>
    <a class="line" id="lineLink" href="#" target="_blank" rel="noopener" title="加入 LINE 好友，用 LINE 和老闆聊天" aria-label="加入 LINE 好友，用 LINE 和老闆聊天" hidden>
     <svg viewBox="0 0 48 48" role="img" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#06C755"/><ellipse cx="24" cy="22" rx="17" ry="13.5" fill="#fff"/><path d="M15 31l-2.500 8 9-5z" fill="#fff"/><text x="25" y="26" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="800" fill="#06C755">LINE</text></svg>
     <span>LINE 好友</span>
@@ -118,6 +129,7 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
   </div>
   <svg class="chef" id="chef" viewBox="0 0 400 420" role="img" aria-label="正在揉麵的一樂拉麵老闆">
    <g class="lantern" transform="translate(20 0)"><line x1="50" y1="0" x2="50" y2="40" stroke="#222" stroke-width="3"/><rect x="26" y="40" width="48" height="66" rx="14" fill="#c8372d"/><rect x="26" y="40" width="48" height="8" fill="#7d1d17"/><rect x="26" y="98" width="48" height="8" fill="#7d1d17"/><text x="50" y="82" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="Noto Serif TC,serif">樂</text></g>
+   <g class="ch ch-ichiraku">
    <rect x="110" y="250" width="180" height="110" rx="44" fill="#f4f1ec"/>
    <path d="M170 262 L200 292 L230 262" fill="none" stroke="#d9d3c8" stroke-width="4"/>
    <circle cx="200" cy="190" r="62" fill="#f1c59b"/>
@@ -132,21 +144,41 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
    <ellipse class="dough" cx="200" cy="322" rx="48" ry="13" fill="#f3dfb0"/>
    <g class="arm l"><path d="M132 268 L158 304" stroke="#f4f1ec" stroke-width="26" stroke-linecap="round"/><circle cx="160" cy="306" r="14" fill="#f1c59b"/></g>
    <g class="arm r"><path d="M268 268 L242 304" stroke="#f4f1ec" stroke-width="26" stroke-linecap="round"/><circle cx="240" cy="306" r="14" fill="#f1c59b"/></g>
+   </g>
+   <g class="ch ch-naruto">
+    <rect x="110" y="250" width="180" height="110" rx="44" fill="#f28c28"/>
+    <path d="M160 252 L200 290 L240 252 L240 264 L200 302 L160 264Z" fill="#1d1d28"/>
+    <circle cx="200" cy="190" r="62" fill="#f6cfa4"/>
+    <path d="M136 182 L128 146 L151 158 L154 120 L177 142 L190 104 L208 138 L229 110 L238 144 L262 126 L260 164 L266 184 Q200 122 136 182Z" fill="#f8d548" stroke="#d9b02a" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="136" y="170" width="128" height="22" rx="4" fill="#2c3e8f"/>
+    <rect x="168" y="168" width="64" height="26" rx="4" fill="#bfc8d6"/>
+    <circle cx="200" cy="181" r="7" fill="none" stroke="#555" stroke-width="2.5"/><path d="M200 181 l9 -6" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse class="eye" cx="178" cy="208" rx="6" ry="7.5" fill="#2a6fd0"/><ellipse class="eye" cx="222" cy="208" rx="6" ry="7.5" fill="#2a6fd0"/>
+    <circle cx="180" cy="205" r="2" fill="#fff"/><circle cx="224" cy="205" r="2" fill="#fff"/>
+    <g stroke="#8a5a35" stroke-width="2.5" stroke-linecap="round"><path d="M142 207 l17 3"/><path d="M141 216 l18 0"/><path d="M142 225 l17 -3"/><path d="M258 207 l-17 3"/><path d="M259 216 l-18 0"/><path d="M258 225 l-17 -3"/></g>
+    <path class="mouth-smile" d="M174 226 Q200 256 226 226Z" fill="#7d2a1f"/>
+    <ellipse class="mouth-talk" cx="200" cy="234" rx="14" ry="11" fill="#7d2a1f"/>
+    <path d="M154 314 H246 Q242 344 200 346 Q158 344 154 314Z" fill="#fff" stroke="#c8372d" stroke-width="3"/>
+    <path d="M156 324 H244" stroke="#c8372d" stroke-width="5"/>
+    <ellipse cx="200" cy="314" rx="46" ry="9" fill="#f3dfb0"/><circle cx="218" cy="312" r="6" fill="#fff" stroke="#e86a8a" stroke-width="2.5"/>
+    <g class="arm l"><path d="M132 268 L158 304" stroke="#f28c28" stroke-width="26" stroke-linecap="round"/><circle cx="160" cy="306" r="14" fill="#f6cfa4"/></g>
+    <g class="arm r"><path d="M268 268 L242 304" stroke="#f28c28" stroke-width="26" stroke-linecap="round"/><circle cx="240" cy="306" r="14" fill="#f6cfa4"/></g>
+   </g>
    <rect x="296" y="296" width="84" height="48" rx="8" fill="#2b2f3a"/><rect x="290" y="292" width="96" height="8" rx="4" fill="#454b5c"/>
    <g class="steam" transform="translate(0 0)"><path d="M318 286 q-8 -14 0 -28 q8 -14 0 -28"/><path d="M340 286 q-8 -14 0 -28 q8 -14 0 -28"/><path d="M362 286 q-8 -14 0 -28 q8 -14 0 -28"/></g>
   </svg>
   <div class="counter"></div>
-  <div class="name">一樂拉麵老闆</div>
+  <div class="name" id="cname">一樂拉麵老闆</div>
  </section>
 
  <section class="chat" aria-label="對話">
-  <div class="head"><h1>老闆，來碗麵聊聊吧</h1><span>木葉村的事都可以問</span><button class="snd" id="snd" type="button" aria-pressed="false" title="開啟或關閉老闆的聲音"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="sndLabel">老闆聲音：關</span></button></div>
+  <div class="head"><h1 id="ttl">老闆，來碗麵聊聊吧</h1><span id="sub">木葉村的事都可以問</span><button class="snd" id="snd" type="button" aria-pressed="false" title="開啟或關閉老闆的聲音"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="sndLabel">老闆聲音：關</span></button></div>
   <div class="sbar" id="sbar" hidden>
    <button class="snd" id="stopBtn" type="button" disabled title="中途停止老闆說話"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>停止說話</span></button>
    <label class="vol"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input id="vol" type="range" min="0" max="100" step="5" aria-label="音量"><span id="volTxt">80%</span></label>
   </div>
   <div class="log" id="log" aria-live="polite"></div>
-  <div class="hint"><p>不知道問什麼？點一下就能問老闆<button class="lnk" id="exportBtn" type="button" style="margin-left:auto">匯出紀錄</button><button class="lnk" id="clearBtn" type="button">清除對話</button></p><div class="chips" id="chips"></div></div>
+  <div class="hint"><p>不知道問什麼？點一下就能直接提問<button class="lnk" id="exportBtn" type="button" style="margin-left:auto">匯出紀錄</button><button class="lnk" id="clearBtn" type="button">清除對話</button></p><div class="chips" id="chips"></div></div>
   <div class="status" id="status" aria-live="polite"></div>
   <div class="bar">
    <button class="btn" id="mic" type="button" aria-label="語音輸入" title="語音輸入">
@@ -165,7 +197,14 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwptJoIDzOEycPnxbKjQ0Ie4A
 var LINE_URL = 'https://lin.ee/r5cViZc';
 var LINK = 'https://youtube.com/channel/UCUMzET2JdWLxZGhvTKCIK-A?si=uk_4stB9PE-ybuwr';
 var FALLBACK = '（擦擦汗）老闆的爐火出了點狀況，請稍後再問一次。這裡可能有你想知道的  ' + LINK;
-var CHIPS = ['鳴人最喜歡吃什麼？','火影是怎麼選出來的？','宇智波斑有當上火影嗎？','宇智波佐助有當上火影嗎？','八門遁甲有哪八門？','第四次忍界大戰是怎麼回事？','綱手是誰？','什麼是火之意志？'];
+var CHARS = {
+ ichiraku: {name: '一樂拉麵老闆', sign: '一樂拉麵', title: '老闆，來碗麵聊聊吧', sub: '木葉村的事都可以問', ph: '輸入問題，或按左邊麥克風說話', snd: '老闆聲音',
+  welcome: '（抬頭笑了笑）歡迎光臨一樂拉麵！我是老闆。鳴人、火影、忍術、忍界大戰，木葉村的事儘管問。不知道怎麼問的話，點下面的提示就行。',
+  chips: ['鳴人最喜歡吃什麼？','火影是怎麼選出來的？','宇智波斑有當上火影嗎？','宇智波佐助有當上火影嗎？','八門遁甲有哪八門？','第四次忍界大戰是怎麼回事？','綱手是誰？','什麼是火之意志？']},
+ naruto: {name: '漩渦鳴人', sign: '鳴人拉麵', title: '喂，一起吃碗拉麵聊聊吧！', sub: '想知道什麼，直接問我吧', ph: '問問鳴人，或按左邊麥克風說話', snd: '鳴人聲音',
+  welcome: '（揮揮手）喔！你來啦！我是漩渦鳴人！想問什麼儘管問，我知道的都告訴你！不知道怎麼問的話，點下面的提示就行。',
+  chips: ['你的夢想是什麼？','你最喜歡吃什麼？','你的口頭禪是什麼？','你的爸媽是誰？','你的老師有誰？','你有什麼厲害的能力？','你和佐助是什麼關係？','第四次忍界大戰是怎麼回事？']}
+};
 var MAX_HISTORY = 6, chatHistory = [];
 var clientId = (function(){
  try{ var k = 'ichiraku_cid', v = localStorage.getItem(k); if(!v){ v = 'c' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem(k, v); } return v; }
@@ -175,11 +214,13 @@ var clientId = (function(){
 // ===== 對話紀錄（存在這個瀏覽器，重新整理後會還原）=====
 // 若你有開啟後端的「對話紀錄」試算表功能，請把下面這句改成會告知使用者的說法
 var PRIVACY_NOTE = '對話紀錄只會保存在這個瀏覽器中，可隨時按「清除對話」刪除。';
-var SAVE_KEY = 'ichiraku_chat_v1', MAX_SAVED = 60, saved = [];
-try{ saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); if(!Array.isArray(saved)) saved = []; }catch(e){ saved = []; }
+var MAX_SAVED = 60, saved = [], character = 'ichiraku';
+try{ if(localStorage.getItem('ichiraku_char') === 'naruto') character = 'naruto'; }catch(e){}
+function saveKey(){ return character === 'ichiraku' ? 'ichiraku_chat_v1' : 'ichiraku_chat_v1_' + character; }
+function loadSaved(){ try{ var a = JSON.parse(localStorage.getItem(saveKey()) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function remember(who, text){
  saved.push({w: who, t: text}); saved = saved.slice(-MAX_SAVED);
- try{ localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); }catch(e){}
+ try{ localStorage.setItem(saveKey(), JSON.stringify(saved)); }catch(e){}
 }
 
 // ===== 介面 =====
@@ -206,7 +247,7 @@ function send(text){
  var ctrl = new AbortController(), timer = setTimeout(function(){ ctrl.abort(); }, 35000);
  fetch(API_URL, {
   method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, signal: ctrl.signal,
-  body: JSON.stringify({question: text, history: chatHistory.slice(-MAX_HISTORY), clientId: clientId})
+  body: JSON.stringify({question: text, history: chatHistory.slice(-MAX_HISTORY), clientId: clientId, character: character})
  })
  .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
  .then(function(d){ finish(wait, d && d.reply ? d.reply : FALLBACK, text, !!(d && d.ok)); })
@@ -224,17 +265,13 @@ function finish(wait, ans, q, ok){
 }
 $('send').addEventListener('click', function(){ send(); });
 input.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); send(); } });
-CHIPS.forEach(function(c){
- var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c;
- b.addEventListener('click', function(){ send(c); }); $('chips').appendChild(b);
-});
 
 // ===== 老闆的聲音（朗讀回覆）=====
 // TTS_MODE：'gemini' 用 Gemini 語音產生老闆的聲音（失敗時自動改用瀏覽器語音）；'browser' 只用瀏覽器內建語音（免費）
 var TTS_MODE = 'gemini', TTS_MAX = 200;
 var soundOn = false, audioCtx = null, curSrc = null, ttsId = 0, snd = $('snd'), vol = 0.8, gainNode = null, stopBtn = $('stopBtn'), volEl = $('vol');
 try{ soundOn = localStorage.getItem('ichiraku_snd') === '1'; var sv = parseFloat(localStorage.getItem('ichiraku_vol')); if(sv >= 0 && sv <= 1) vol = sv; }catch(e){}
-function renderSnd(){ snd.setAttribute('aria-pressed', String(soundOn)); $('sndLabel').textContent = soundOn ? '老闆聲音：開' : '老闆聲音：關'; $('sbar').hidden = !soundOn; }
+function renderSnd(){ snd.setAttribute('aria-pressed', String(soundOn)); $('sndLabel').textContent = CHARS[character].snd + (soundOn ? '：開' : '：關'); $('sbar').hidden = !soundOn; }
 function unlockAudio(){
  try{
   if(!audioCtx){ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); gainNode = audioCtx.createGain(); gainNode.gain.value = vol; gainNode.connect(audioCtx.destination); }
@@ -258,7 +295,7 @@ function splitChunks(t){
  return [t];
 }
 function fetchPcm(t){
- return fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({tts: t, clientId: clientId})})
+ return fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({tts: t, clientId: clientId, character: character})})
  .then(function(r){ return r.json(); })
  .then(function(d){
   if(!d || !d.ok || !d.pcm) throw new Error((d && d.error) || 'tts failed');
@@ -339,16 +376,45 @@ else mic.addEventListener('click', function(){
  try{ rec.start(); }catch(err){ statusEl.textContent = '無法啟動語音輸入，請改用鍵盤。'; }
 });
 
-function showWelcome(){ addMsg('（抬頭笑了笑）歡迎光臨一樂拉麵！我是老闆。鳴人、火影、忍術、忍界大戰，木葉村的事儘管問。不知道怎麼問的話，點下面的提示就行。', 'bot'); }
-
-if(saved.length){
- saved.forEach(function(m){ addMsg(m.t, m.w === 'me' ? 'me' : 'bot'); });
- for(var k = 0; k + 1 < saved.length; k++){
-  if(saved[k].w === 'me' && saved[k + 1].w === 'bot' && saved[k + 1].t !== FALLBACK){ chatHistory.push({role: 'user', text: saved[k].t}, {role: 'model', text: saved[k + 1].t}); }
- }
- chatHistory = chatHistory.slice(-MAX_HISTORY);
- statusEl.textContent = '已還原上次的對話。' + PRIVACY_NOTE;
-} else { showWelcome(); statusEl.textContent = PRIVACY_NOTE; }
+function showWelcome(){ addMsg(CHARS[character].welcome, 'bot'); }
+function renderChips(){
+ var box = $('chips'); box.textContent = '';
+ CHARS[character].chips.forEach(function(c){
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c;
+  b.addEventListener('click', function(){ send(c); }); box.appendChild(b);
+ });
+}
+function loadChat(){
+ log.textContent = ''; chatHistory = []; saved = loadSaved();
+ if(saved.length){
+  saved.forEach(function(m){ addMsg(m.t, m.w === 'me' ? 'me' : 'bot'); });
+  for(var k = 0; k + 1 < saved.length; k++){
+   if(saved[k].w === 'me' && saved[k + 1].w === 'bot' && saved[k + 1].t !== FALLBACK){ chatHistory.push({role: 'user', text: saved[k].t}, {role: 'model', text: saved[k + 1].t}); }
+  }
+  chatHistory = chatHistory.slice(-MAX_HISTORY);
+  statusEl.textContent = '已還原上次的對話。' + PRIVACY_NOTE;
+ } else { showWelcome(); statusEl.textContent = PRIVACY_NOTE; }
+}
+function applyCharacter(c){
+ character = c;
+ try{ localStorage.setItem('ichiraku_char', c); }catch(e){}
+ var d = CHARS[c];
+ $('scene').setAttribute('data-c', c); $('scene').setAttribute('aria-label', d.name);
+ $('cname').textContent = d.name; $('ttl').textContent = d.title; $('sub').textContent = d.sub;
+ input.placeholder = d.ph; snd.title = '開啟或關閉' + d.snd; chef.setAttribute('aria-label', d.name);
+ $('signText').textContent = d.sign;
+ var other = CHARS[c === 'ichiraku' ? 'naruto' : 'ichiraku'].name;
+ $('swapBtn').title = '切換成' + other;
+ $('swapBtn').setAttribute('aria-label', '切換角色，目前是' + d.name + '，點一下切換成' + other);
+ renderChips(); renderSnd(); loadChat();
+}
+var swapDeg = 0;
+$('swapBtn').addEventListener('click', function(){
+ if(busy){ statusEl.textContent = '正在回答中，等一下再切換角色。'; return; }
+ swapDeg += 180; $('swapBtn').querySelector('svg').style.transform = 'rotate(' + swapDeg + 'deg)';
+ stopSpeaking(); applyCharacter(character === 'ichiraku' ? 'naruto' : 'ichiraku');
+});
+applyCharacter(character);
 
 (function(){
  var a = $('lineLink');
@@ -358,7 +424,7 @@ $('clearBtn').addEventListener('click', function(){
  if(busy){ statusEl.textContent = '老闆正在回答，等一下再清除。'; return; }
  if(!saved.length || !confirm('要清除這個瀏覽器裡的所有對話紀錄嗎？')) return;
  stopSpeaking(); saved = []; chatHistory = [];
- try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+ try{ localStorage.removeItem(saveKey()); }catch(e){}
  log.textContent = ''; showWelcome(); statusEl.textContent = '對話已清除。';
 });
 $('exportBtn').addEventListener('click', function(){
