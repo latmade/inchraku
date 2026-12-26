@@ -94,6 +94,9 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
 .hint p{margin:0 0 6px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .lnk{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:2px}
 .lnk:hover{color:var(--ink)}
+.lnk[hidden]{display:none}
+.chip{animation:chipin .3s ease}
+@keyframes chipin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
 .chip{flex:none;border:1px solid var(--amber);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
 .chip:hover{background:var(--amber);color:#1b2340}
@@ -178,7 +181,7 @@ body{background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC",syste
    <label class="vol"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input id="vol" type="range" min="0" max="100" step="5" aria-label="音量"><span id="volTxt">80%</span></label>
   </div>
   <div class="log" id="log" aria-live="polite"></div>
-  <div class="hint"><p>不知道問什麼？點一下就能直接提問<button class="lnk" id="exportBtn" type="button" style="margin-left:auto">匯出紀錄</button><button class="lnk" id="clearBtn" type="button">清除對話</button></p><div class="chips" id="chips"></div></div>
+  <div class="hint"><p>不知道問什麼？點一下就能直接提問<button class="lnk" id="moreBtn" type="button">換一批提示</button><button class="lnk" id="exportBtn" type="button" style="margin-left:auto">匯出紀錄</button><button class="lnk" id="clearBtn" type="button">清除對話</button></p><div class="chips" id="chips"></div></div>
   <div class="status" id="status" aria-live="polite"></div>
   <div class="bar">
    <button class="btn" id="mic" type="button" aria-label="語音輸入" title="語音輸入">
@@ -200,10 +203,10 @@ var FALLBACK = '（擦擦汗）老闆的爐火出了點狀況，請稍後再問�
 var CHARS = {
  ichiraku: {name: '一樂拉麵老闆', sign: '一樂拉麵', title: '老闆，來碗麵聊聊吧', sub: '木葉村的事都可以問', ph: '輸入問題，或按左邊麥克風說話', snd: '老闆聲音',
   welcome: '（抬頭笑了笑）歡迎光臨一樂拉麵！我是老闆。鳴人、火影、忍術、忍界大戰，木葉村的事儘管問。不知道怎麼問的話，點下面的提示就行。',
-  chips: ['鳴人最喜歡吃什麼？','火影是怎麼選出來的？','宇智波斑有當上火影嗎？','宇智波佐助有當上火影嗎？','八門遁甲有哪八門？','第四次忍界大戰是怎麼回事？','綱手是誰？','什麼是火之意志？']},
+  chips: ['鳴人最喜歡吃什麼？','火影是怎麼選出來的？','宇智波鼬為什麼要滅族？','卡卡西為什麼被稱為拷貝忍者？','八門遁甲有哪八門？','曉組織一開始是為了什麼？','第四次忍界大戰是怎麼回事？','什麼是火之意志？','九尾九喇嘛是什麼樣的存在？','五大忍村分別是哪些？','血繼限界是什麼？','黑絕到底是誰？','迪達拉是怎樣的人？','波之國任務發生了什麼事？']},
  naruto: {name: '漩渦鳴人', sign: '鳴人拉麵', title: '喂，一起吃碗拉麵聊聊吧！', sub: '想知道什麼，直接問我吧', ph: '問問鳴人，或按左邊麥克風說話', snd: '鳴人聲音',
   welcome: '（揮揮手）喔！你來啦！我是漩渦鳴人！想問什麼儘管問，我知道的都告訴你！不知道怎麼問的話，點下面的提示就行。',
-  chips: ['你的夢想是什麼？','你最喜歡吃什麼？','你的口頭禪是什麼？','你的爸媽是誰？','你的老師有誰？','你有什麼厲害的能力？','你和佐助是什麼關係？','第四次忍界大戰是怎麼回事？']}
+  chips: ['你最喜歡吃什麼？','你的口頭禪是什麼？','你的爸媽是誰？','你的老婆和孩子是誰？','自來也老師是怎樣的人？','你是怎麼成為火影的？','你和佐助是什麼關係？','你和我愛羅是怎麼變成朋友的？','你是怎麼馴服九尾的？','你在龜島修行了什麼？','你是怎麼說服長門的？','波之國任務是怎麼一回事？','你和卡卡西老師是什麼關係？','奇拉比教了你什麼？']}
 };
 var MAX_HISTORY = 6, chatHistory = [];
 var clientId = (function(){
@@ -242,7 +245,7 @@ function send(text){
  if(API_URL.indexOf('請換成') > -1){ addMsg('（搔搔頭）網站還沒接上老闆的廚房。請先把程式裡的 API_URL 換成你的 Apps Script 網址。', 'bot'); return; }
  stopSpeaking(); unlockAudio();
  setBusy(true); input.value = ''; statusEl.textContent = '';
- addMsg(text, 'me'); remember('me', text);
+ addMsg(text, 'me'); remember('me', text); rotateChips(text);
  var wait = addMsg('', 'bot'); wait.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
  var ctrl = new AbortController(), timer = setTimeout(function(){ ctrl.abort(); }, 35000);
  fetch(API_URL, {
@@ -377,12 +380,29 @@ else mic.addEventListener('click', function(){
 });
 
 function showWelcome(){ addMsg(CHARS[character].welcome, 'bot'); }
+// 提示詞輪替：每次顯示 CHIP_SHOW 個，每問一題（或按「換一批」）就換上 CHIP_STEP 個新的
+var CHIP_SHOW = 7, CHIP_STEP = 3, chipOrder = {};
+function shuffle(a){
+ a = a.slice();
+ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+ return a;
+}
 function renderChips(){
- var box = $('chips'); box.textContent = '';
- CHARS[character].chips.forEach(function(c){
+ var order = chipOrder[character] || (chipOrder[character] = shuffle(CHARS[character].chips)), box = $('chips');
+ box.textContent = '';
+ order.slice(0, CHIP_SHOW).forEach(function(c){
   var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c;
   b.addEventListener('click', function(){ send(c); }); box.appendChild(b);
  });
+ $('moreBtn').hidden = order.length <= CHIP_SHOW;
+}
+function rotateChips(asked){
+ var order = chipOrder[character];
+ if(!order || order.length <= CHIP_SHOW) return;
+ order.push.apply(order, order.splice(0, CHIP_STEP));
+ var i = order.indexOf(asked);
+ if(i > -1 && i < CHIP_SHOW) order.push(order.splice(i, 1)[0]);
+ renderChips();
 }
 function loadChat(){
  log.textContent = ''; chatHistory = []; saved = loadSaved();
@@ -420,6 +440,7 @@ applyCharacter(character);
  var a = $('lineLink');
  if(LINE_URL.indexOf('請換成') < 0){ a.href = LINE_URL; a.hidden = false; }
 })();
+$('moreBtn').addEventListener('click', function(){ rotateChips(''); });
 $('clearBtn').addEventListener('click', function(){
  if(busy){ statusEl.textContent = '老闆正在回答，等一下再清除。'; return; }
  if(!saved.length || !confirm('要清除這個瀏覽器裡的所有對話紀錄嗎？')) return;
